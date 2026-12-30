@@ -21,8 +21,11 @@ RAW_FOLDER = os.path.join(BASE_DIR, "raw_data")
 PROCESSED_FOLDER = os.path.join(BASE_DIR, "processed_data")
 ALERTS_FOLDER = os.path.join(BASE_DIR, "alerts")
 
+for folder in [RAW_FOLDER, PROCESSED_FOLDER, ALERTS_FOLDER]:
+    os.makedirs(folder, exist_ok=True)
+
+
 def clean_supply_chain_data(df):
-    """Cleans and standardizes raw inventory data before loading into MySQL."""
     initial_rows = len(df)
 
     df.columns = df.columns.str.strip().str.lower()
@@ -59,12 +62,12 @@ def clean_supply_chain_data(df):
         df[col] = df[col].astype(int)
 
     df = df.drop_duplicates(subset=['log_date', 'product_id', 'warehouse_city'], keep='last')
-
     df = df.sort_values(by=['log_date', 'product_id']).reset_index(drop=True)
 
     cleaned_rows = len(df)
     print(f"Data Cleaning Complete: {cleaned_rows}/{initial_rows} valid records retained ({initial_rows - cleaned_rows} dirty/duplicate rows removed).")
     return df
+
 
 def run_etl():
     files = [f for f in os.listdir(RAW_FOLDER) if f.endswith(".csv")]
@@ -122,6 +125,7 @@ def run_etl():
     else:
         print("All products have sufficient stock levels.")
 
+
 class CSVHandler(FileSystemEventHandler):
     def process(self, event):
         if not event.is_directory and event.src_path.endswith(".csv"):
@@ -135,12 +139,14 @@ class CSVHandler(FileSystemEventHandler):
     def on_modified(self, event):
         self.process(event)
 
+
 if __name__ == "__main__":
     run_etl()
     observer = Observer()
     observer.schedule(CSVHandler(), RAW_FOLDER, recursive=False)
     observer.start()
-    print("Production ETL Automation is LIVE! Monitoring 'raw_data/' for incoming CSV files...")
+    print("Production ETL Automation is LIVE!")
+    print("Drop 'sales_day1.csv' or 'day2.csv' into the 'raw_data/' folder to trigger processing...")
     try:
         while True:
             time.sleep(2)
