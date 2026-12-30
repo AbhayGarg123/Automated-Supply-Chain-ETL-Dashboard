@@ -1,0 +1,6 @@
+﻿log_date,product_id,warehouse_city,units_sold,closing_stock,delivery_days
+2026-12-30,P001,Delhi,15,3,3
+2026-12-30,P002,Mumbai,8,17,4
+2026-12-30,P003,Bangalore,6,2,6
+2026-12-30,P004,Delhi,12,18,2
+2026-12-30,P005,Mumbai,10,2,5
